@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="SuliApp – A te személyes iskolai terveződ. Órarend, dolgozatok, házi feladatok egy helyen.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0a1a">
+    <title>SuliApp – Iskolai Tervező</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-gradient"></div>
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- App Container -->
+    <div id="app">
+        <!-- Header -->
+        <header id="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo-icon">📚</div>
+                    <div>
+                        <h1 id="page-title">SuliApp</h1>
+                        <p class="header-subtitle" id="header-date"></p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div id="countdown-container" class="countdown-card">
+                        <span id="countdown-days">--</span>
+                        <small>nap a szünetig</small>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+            <!-- ============ ÓRAREND TAB ============ -->
+            <section id="tab-orarend" class="tab-content active">
+                <div class="week-selector">
+                    <button class="day-btn active" data-day="0">Hé</button>
+                    <button class="day-btn" data-day="1">Ke</button>
+                    <button class="day-btn" data-day="2">Sze</button>
+                    <button class="day-btn" data-day="3">Csü</button>
+                    <button class="day-btn" data-day="4">Pé</button>
+                </div>
+                <div id="orarend-list" class="card-list"></div>
+                <button id="add-ora-btn" class="fab" title="Óra hozzáadása">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+            </section>
+
+            <!-- ============ DOLGOZATOK TAB ============ -->
+            <section id="tab-dolgozatok" class="tab-content">
+                <div class="filter-bar">
+                    <button class="filter-btn active" data-filter="all">Mind</button>
+                    <button class="filter-btn" data-filter="upcoming">Következő</button>
+                    <button class="filter-btn" data-filter="past">Megírt</button>
+                </div>
+                <div id="dolgozat-list" class="card-list"></div>
+                <button id="add-dolgozat-btn" class="fab" title="Dolgozat hozzáadása">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+            </section>
+
+            <!-- ============ HÁZI TAB ============ -->
+            <section id="tab-hazi" class="tab-content">
+                <div class="filter-bar">
+                    <button class="filter-btn active" data-filter="all">Mind</button>
+                    <button class="filter-btn" data-filter="todo">Kész nincs</button>
+                    <button class="filter-btn" data-filter="done">Kész van</button>
+                </div>
+                <div id="hazi-list" class="card-list"></div>
+                <button id="add-hazi-btn" class="fab" title="Házi hozzáadása">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+            </section>
+
+            <!-- ============ JEGYEK TAB ============ -->
+            <section id="tab-jegyek" class="tab-content">
+                <div id="jegyek-summary" class="grades-summary"></div>
+                <div id="jegyek-list" class="card-list"></div>
+                <button id="add-jegy-btn" class="fab" title="Jegy hozzáadása">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav id="bottom-nav">
+            <button class="nav-btn active" data-tab="orarend" id="nav-orarend">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Órarend</span>
+            </button>
+            <button class="nav-btn" data-tab="dolgozatok" id="nav-dolgozatok">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Dolgozatok</span>
+            </button>
+            <button class="nav-btn" data-tab="hazi" id="nav-hazi">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span>Házi</span>
+            </button>
+            <button class="nav-btn" data-tab="jegyek" id="nav-jegyek">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>Jegyek</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ============ MODAL ============ -->
+    <div id="modal-overlay" class="modal-overlay">
+        <div id="modal" class="modal">
+            <div class="modal-header">
+                <h2 id="modal-title">Hozzáadás</h2>
+                <button id="modal-close" class="modal-close-btn">&times;</button>
+            </div>
+            <div id="modal-body" class="modal-body"></div>
+            <div class="modal-footer">
+                <button id="modal-delete" class="btn btn-danger" style="display:none;">Törlés</button>
+                <button id="modal-save" class="btn btn-primary">Mentés</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
