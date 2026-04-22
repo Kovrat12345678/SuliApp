@@ -20,6 +20,7 @@ const SUBJECTS = [
     { id:"rajz",     name:"Rajz",         css:"subj-art" },
     { id:"zene",     name:"Ének-zene",    css:"subj-music" },
     { id:"tesi",     name:"Testnevelés",  css:"subj-pe" },
+    { id:"gyogytorna", name:"Gyógytorna",  css:"subj-pe" },
     { id:"drama",    name:"Dráma",        css:"subj-art" },
     { id:"tanc",     name:"Tánc",         css:"subj-pink" },
     { id:"biblia",   name:"Biblia",       css:"subj-orange" },
@@ -55,7 +56,8 @@ const defaultOrarend = [
         { subject: "angol", room: "", teacher: "" },
         { subject: "matek", room: "", teacher: "" },
         { subject: "magyar", room: "", teacher: "" },
-        { subject: "tesi", room: "", teacher: "" }
+        { subject: "tesi", room: "", teacher: "" },
+        { subject: "gyogytorna", room: "", teacher: "" }
     ],
     [ // Szerda
         { subject: "zene", room: "", teacher: "" },
@@ -72,7 +74,8 @@ const defaultOrarend = [
         { subject: "angol", room: "", teacher: "" },
         { subject: "tortenelem", room: "", teacher: "" },
         { subject: "kemia", room: "", teacher: "" },
-        { subject: "rajz", room: "", teacher: "" }
+        { subject: "rajz", room: "", teacher: "" },
+        { subject: "gyogytorna", room: "", teacher: "" }
     ],
     [ // Péntek
         { subject: "tortenelem", room: "", teacher: "" },
@@ -88,7 +91,7 @@ const defaultOrarend = [
 let orarend   = load("orarend", defaultOrarend);
 let dolgozatok = load("dolgozatok", []);
 let hazik      = load("hazi", []);
-let jegyek     = load("jegyek", []);
+let jegyzetek  = load("jegyzetek", []);
 
 // ---- Állapot ----
 let currentDay = new Date().getDay(); // 0=V, 1=H ... 6=Sz
@@ -191,7 +194,7 @@ function render() {
     if (currentTab === "orarend") renderOrarend();
     else if (currentTab === "dolgozatok") renderDolgozatok();
     else if (currentTab === "hazi") renderHazi();
-    else if (currentTab === "jegyek") renderJegyek();
+    else if (currentTab === "jegyzetek") renderJegyzetek();
 }
 
 // ---- Órarend ----
@@ -238,13 +241,22 @@ function renderDolgozatok() {
         const dDate = new Date(d.date);
         const diff = Math.ceil((dDate - now) / 86400000);
         let badge = '', priority = 'low';
-        if (diff < 0) { badge = '<span class="item-badge badge-past">Megírt</span>'; }
-        else if (diff === 0) { badge = '<span class="item-badge badge-today">Ma!</span>'; priority = 'high'; }
-        else if (diff <= 3) { badge = `<span class="item-badge badge-upcoming">${diff} nap</span>`; priority = 'high'; }
-        else if (diff <= 7) { badge = `<span class="item-badge badge-upcoming">${diff} nap</span>`; priority = 'medium'; }
-        else { badge = `<span class="item-badge badge-upcoming">${diff} nap</span>`; }
         
-        return `<div class="item-card priority-${priority}" data-id="${d.id}" style="animation-delay:${i*0.06}s">
+        if (d.grade) {
+            const smileys = ['💀','🙁','😐','🙂','😎'];
+            badge = `<div class="grade-smiley-badge smiley-${d.grade}">${smileys[d.grade-1]} ${d.grade}-ös</div>`;
+            priority = 'low';
+        } else if (diff < 0) {
+            badge = '<span class="item-badge badge-past">Megírt (nincs jegy)</span>';
+        } else if (diff === 0) {
+            badge = '<span class="item-badge badge-today">Ma!</span>'; priority = 'high';
+        } else if (diff <= 3) {
+            badge = `<span class="item-badge badge-upcoming">${diff} nap</span>`; priority = 'high';
+        } else {
+            badge = `<span class="item-badge badge-upcoming">${diff} nap</span>`;
+        }
+        
+        return `<div class="item-card priority-${priority} ${d.grade?'done-card':''}" data-id="${d.id}" style="animation-delay:${i*0.06}s">
             <div class="item-top">
                 <span class="item-subject">${s.name}</span>
                 <span class="item-date">${formatDate(d.date)}</span>
@@ -309,43 +321,22 @@ function renderHazi() {
     });
 }
 
-// ---- Jegyek ----
-function renderJegyek() {
-    // Összesítés
-    const summary = $("#jegyek-summary");
-    if (jegyek.length) {
-        const avg = (jegyek.reduce((s,j)=>s+j.grade,0)/jegyek.length).toFixed(2);
-        const best = Math.max(...jegyek.map(j=>j.grade));
-        const worst = Math.min(...jegyek.map(j=>j.grade));
-        const count = jegyek.length;
-        summary.innerHTML = `
-            <div class="grade-stat"><div class="stat-value" style="color:var(--accent)">${avg}</div><div class="stat-label">Átlag</div></div>
-            <div class="grade-stat"><div class="stat-value" style="color:var(--green)">${count}</div><div class="stat-label">Összesen</div></div>
-            <div class="grade-stat"><div class="stat-value" style="color:#55efc4">${best}</div><div class="stat-label">Legjobb</div></div>
-            <div class="grade-stat"><div class="stat-value" style="color:var(--red)">${worst}</div><div class="stat-label">Legrosszabb</div></div>`;
-    } else {
-        summary.innerHTML = '';
-    }
-    
-    const list = $("#jegyek-list");
-    if (!jegyek.length) {
-        list.innerHTML = `<div class="empty-state"><div class="empty-icon">⭐</div><p>Nincs még jegy felvéve.<br>Nyomd meg a + gombot!</p></div>`;
+// ---- Jegyzetek ----
+function renderJegyzetek() {
+    const list = $("#jegyzetek-list");
+    if (!jegyzetek.length) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">✍️</div><p>Nincs még jegyzeted.<br>Nyomd meg a + gombot!</p></div>`;
         return;
     }
-    const sorted = [...jegyek].sort((a,b) => new Date(b.date) - new Date(a.date));
+    const sorted = [...jegyzetek].sort((a,b) => new Date(b.date) - new Date(a.date));
     list.innerHTML = sorted.map((j, i) => {
-        const s = getSubject(j.subject);
-        return `<div class="grade-item" data-id="${j.id}" style="animation-delay:${i*0.06}s">
-            <div class="grade-circle grade-${j.grade}">${j.grade}</div>
-            <div class="grade-info">
-                <div class="grade-subj">${s.name}</div>
-                <div class="grade-desc">${escHtml(j.title||'')}</div>
-                <div class="grade-date">${formatDate(j.date)}</div>
-            </div>
+        return `<div class="note-card" data-id="${j.id}" style="animation-delay:${i*0.06}s">
+            <div class="note-date">${new Date(j.date).toLocaleString('hu-HU')}</div>
+            <div class="note-content">${escHtml(j.content)}</div>
         </div>`;
     }).join('');
-    list.querySelectorAll(".grade-item").forEach(c => {
-        c.addEventListener("click", () => openJegyModal(c.dataset.id));
+    list.querySelectorAll(".note-card").forEach(c => {
+        c.addEventListener("click", () => openJegyzetModal(c.dataset.id));
     });
 }
 
@@ -410,12 +401,15 @@ function openOraModal(idx) {
 function openDolgozatModal(id) {
     const isEdit = !!id;
     const item = isEdit ? dolgozatok.find(d => d.id === id) || {} : {};
-    const title = isEdit ? "Dolgozat szerkesztése" : "Új dolgozat";
+    const title = isEdit ? "Dogaszerkesztő" : "Új doga";
+    
+    const gradeOpts = [0,1,2,3,4,5].map(g => `<option value="${g}" ${item.grade==g?'selected':''}>${g===0?'---':g}</option>`).join('');
     
     const html = `
         <div class="form-group"><label>Tantárgy</label><select id="f-subject">${subjectOptions(item.subject||'')}</select></div>
-        <div class="form-group"><label>Cím / Téma</label><input id="f-title" value="${escAttr(item.title||'')}" placeholder="pl. II. világháború"></div>
+        <div class="form-group"><label>Téma</label><input id="f-title" value="${escAttr(item.title||'')}" placeholder="pl. II. világháború"></div>
         <div class="form-group"><label>Dátum</label><input type="date" id="f-date" value="${item.date||''}"></div>
+        <div class="form-group"><label>Jegy (ha megírtad)</label><select id="f-grade">${gradeOpts}</select></div>
         <div class="form-group"><label>Megjegyzés</label><textarea id="f-desc" placeholder="Mit kell tanulni...">${item.desc||''}</textarea></div>`;
     
     openModal(title, html, () => {
@@ -424,6 +418,7 @@ function openDolgozatModal(id) {
             subject: $("#f-subject").value,
             title: $("#f-title").value.trim(),
             date: $("#f-date").value,
+            grade: parseInt($("#f-grade").value),
             desc: $("#f-desc").value.trim(),
         };
         if (!data.title || !data.date) return;
@@ -475,38 +470,32 @@ function openHaziModal(id) {
     } : null);
 }
 
-// ---- Jegy modal ----
-function openJegyModal(id) {
+// ---- Jegyzet modal ----
+function openJegyzetModal(id) {
     const isEdit = !!id;
-    const item = isEdit ? jegyek.find(j => j.id === id) || {} : {};
-    const title = isEdit ? "Jegy szerkesztése" : "Új jegy";
-    
-    const gradeOpts = [1,2,3,4,5].map(g => `<option value="${g}" ${item.grade===g?'selected':''}>${g}</option>`).join('');
+    const item = isEdit ? jegyzetek.find(j => j.id === id) || {} : {};
+    const title = isEdit ? "Jegyzet szerkesztése" : "Új jegyzet";
     
     const html = `
-        <div class="form-group"><label>Tantárgy</label><select id="f-subject">${subjectOptions(item.subject||'')}</select></div>
-        <div class="form-group"><label>Jegy</label><select id="f-grade">${gradeOpts}</select></div>
-        <div class="form-group"><label>Miből</label><input id="f-title" value="${escAttr(item.title||'')}" placeholder="pl. Dolgozat, Felelet..."></div>
-        <div class="form-group"><label>Dátum</label><input type="date" id="f-date" value="${item.date||todayStr()}"></div>`;
+        <div class="form-group"><label>Tartalom</label><textarea id="f-content" placeholder="Ide írd a jegyzeted...">${item.content||''}</textarea></div>`;
     
     openModal(title, html, () => {
         const data = {
             id: isEdit ? item.id : uid(),
-            subject: $("#f-subject").value,
-            grade: parseInt($("#f-grade").value),
-            title: $("#f-title").value.trim(),
-            date: $("#f-date").value,
+            content: $("#f-content").value.trim(),
+            date: isEdit ? item.date : new Date().toISOString(),
         };
-        if (isEdit) { const i = jegyek.findIndex(j=>j.id===id); if(i>=0) jegyek[i]=data; }
-        else jegyek.push(data);
-        save("jegyek", jegyek);
+        if (!data.content) return;
+        if (isEdit) { const i = jegyzetek.findIndex(j=>j.id===id); if(i>=0) jegyzetek[i]=data; }
+        else jegyzetek.push(data);
+        save("jegyzetek", jegyzetek);
         closeModal();
-        renderJegyek();
+        renderJegyzetek();
     }, isEdit ? () => {
-        jegyek = jegyek.filter(j => j.id !== id);
-        save("jegyek", jegyek);
+        jegyzetek = jegyzetek.filter(j => j.id !== id);
+        save("jegyzetek", jegyzetek);
         closeModal();
-        renderJegyek();
+        renderJegyzetek();
     } : null);
 }
 
@@ -514,7 +503,7 @@ function openJegyModal(id) {
 $("#add-ora-btn").addEventListener("click", () => openOraModal(null));
 $("#add-dolgozat-btn").addEventListener("click", () => openDolgozatModal(null));
 $("#add-hazi-btn").addEventListener("click", () => openHaziModal(null));
-$("#add-jegy-btn").addEventListener("click", () => openJegyModal(null));
+$("#add-jegyzet-btn").addEventListener("click", () => openJegyzetModal(null));
 
 // =============== UTILS ===============
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }

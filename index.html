@@ -7,7 +7,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0a0a1a">
-    <title>SuliApp – Iskolai Tervező</title>
+    <title>SuliMaster – Okos Iskolai Tervező</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,9 +30,9 @@
         <header id="app-header">
             <div class="header-content">
                 <div class="header-left">
-                    <div class="logo-icon">📚</div>
+                    <div class="logo-icon"><img src="icon.png" width="32" height="32" style="border-radius:8px"></div>
                     <div>
-                        <h1 id="page-title">SuliApp</h1>
+                        <h1 id="page-title">SuliMaster</h1>
                         <p class="header-subtitle" id="header-date"></p>
                     </div>
                 </div>
@@ -86,11 +88,10 @@
                 </button>
             </section>
 
-            <!-- ============ JEGYEK TAB ============ -->
-            <section id="tab-jegyek" class="tab-content">
-                <div id="jegyek-summary" class="grades-summary"></div>
-                <div id="jegyek-list" class="card-list"></div>
-                <button id="add-jegy-btn" class="fab" title="Jegy hozzáadása">
+            <!-- ============ JEGYZETEK TAB ============ -->
+            <section id="tab-jegyzetek" class="tab-content">
+                <div id="jegyzetek-list" class="card-list"></div>
+                <button id="add-jegyzet-btn" class="fab" title="Jegyzet hozzáadása">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
             </section>
@@ -104,15 +105,15 @@
             </button>
             <button class="nav-btn" data-tab="dolgozatok" id="nav-dolgozatok">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                <span>Dolgozatok</span>
+                <span>Dogák</span>
             </button>
             <button class="nav-btn" data-tab="hazi" id="nav-hazi">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 <span>Házi</span>
             </button>
-            <button class="nav-btn" data-tab="jegyek" id="nav-jegyek">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                <span>Jegyek</span>
+            <button class="nav-btn" data-tab="jegyzetek" id="nav-jegyzetek">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Jegyzet</span>
             </button>
         </nav>
     </div>
